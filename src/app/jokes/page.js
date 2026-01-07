@@ -1,15 +1,18 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
-const jokes = () => {
-  const [jokes, setJokes] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [visible, isVisible] = useState(false);
-  const [reset, setReset] = useState(false);
-  const [show, setShow] = useState(false);
+const Jokes = () => {
+  const [joke, setJoke] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [showPunchline, setShowPunchline] = useState(false);
+  const [showSetup, setShowSetup] = useState(false);
+  const [hasFetched, setHasFetched] = useState(false);
 
   const fetchJokes = async () => {
+    setLoading(true);
+    setShowSetup(false);
+    setShowPunchline(false);
     try {
       const res = await fetch(
         "https://official-joke-api.appspot.com/random_joke"
@@ -17,24 +20,19 @@ const jokes = () => {
       if (!res.ok) throw new Error("failed to fetch!");
 
       const data = await res.json();
-      setJokes(data);
-      setShow(true);
+      setJoke(data);
+      setShowSetup(true);
+      setHasFetched(true);
     } catch (error) {
-      console.log(error);
+      console.error(error);
     } finally {
       setLoading(false);
     }
   };
 
-  const apaanTuh = () => {
-    isVisible(true);
-    setReset(true);
-    playLaugh()
-  };
-  const resetJokes = () => {
-    isVisible(false);
-    setReset(false);
-    fetchJokes();
+  const revealPunchline = () => {
+    setShowPunchline(true);
+    playLaugh();
   };
 
   const playLaugh = () => {
@@ -42,44 +40,53 @@ const jokes = () => {
     audio.play();
   };
 
-
-  useEffect(() => {}, []);
-
-  useEffect(() => {
-    console.log(jokes);
-  }, [jokes]);
-
   return (
-    <div className="mx-auto text-center">
+    <div className="mx-auto text-center p-4">
       <p className="mt-12 text-4xl font-semibold">
         Aku punya jokes nih buat kamu, tertarik ?{" "}
       </p>
 
-      <button className="btn btn-outline" onClick={fetchJokes}>
-        Mau dong Liat
-      </button>
+      {!hasFetched && (
+        <button
+          className="btn btn-outline mt-8"
+          onClick={fetchJokes}
+          disabled={loading}
+        >
+          {loading ? "Loading..." : "Mau dong Liat"}
+        </button>
+      )}
 
-      <p className="mt-12 text-3xl">{jokes.setup}</p>
+      {loading && hasFetched && <p className="mt-8 text-xl">Mencari jokes...</p>}
 
-      <button
-        className={`btn btn-outline mt-12 ${show ? "" : "hidden"}`}
-        onClick={() => apaanTuh()}
-      >
-        Apaantuh ?
-      </button>
+      {showSetup && !loading && (
+        <>
+          <p className="mt-12 text-3xl">{joke.setup}</p>
 
-      <p className={`mt-12 text-3xl ${visible ? "" : "hidden"}`}>
-        {jokes.punchline}
-      </p>
+          {!showPunchline ? (
+             <button
+             className="btn btn-outline mt-12"
+             onClick={revealPunchline}
+           >
+             Apaantuh ?
+           </button>
+          ) : (
+            <>
+              <p className="mt-12 text-3xl">
+                {joke.punchline}
+              </p>
 
-      <button
-        className={`btn btn-outline mt-12 ${reset ? "" : "hidden"}`}
-        onClick={() => resetJokes()}
-      >
-        Lagi dong
-      </button>
+              <button
+                className="btn btn-outline mt-12"
+                onClick={fetchJokes}
+              >
+                Lagi dong
+              </button>
+            </>
+          )}
+        </>
+      )}
     </div>
   );
 };
 
-export default jokes;
+export default Jokes;

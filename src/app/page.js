@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -14,6 +15,7 @@ export default function Home() {
             <p className="py-6">
              Harapan saya, kepada TMA ini tidak hanya sukses secara bisnis, tetapi juga menjadi tempat kerja yang menginspirasi dan memberdayakan setiap karyawannya. Saya percaya bersama visi dan semangat yang sama, kita bisa mencapai hal-hal besar.
             </p>
+            <Link href="/jokes" className="btn btn-primary">Lihat Jokes</Link>
           </div>
         </div>
       </div>
